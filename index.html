@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Para mi Viejo</title>
+<meta name="claude:search" content="Una tarjeta navideña interactiva en español para un papá. Se toca un regalo envuelto en la nieve para abrirlo y salen seis tarjetas ilustradas que se deslizan, con mensajes de agradecimiento y cariño. Fondo rojo con pinos, nieve cayendo y detalles dorados. Christmas card, gift box, letter to dad.">
+<meta name="theme-color" content="#a5152c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Caveat:wght@700&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--red:#a5152c;--deep:#7d0d20;--pine:#0f4d3a;--pine2:#0a3829;--gold:#ffd05c;--snow:#fffaf3;--ink:#3a0b14}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--red);color:var(--snow);font:17px/1.5 Figtree,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+h1,h2{font-family:Caprasimo,Georgia,serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+p{margin:0}
+button{font:600 17px Figtree,system-ui,sans-serif;color:inherit;cursor:pointer;border:0;background:none}
+#cards{outline:0}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:14px}
+#scene{position:fixed;inset:0;width:100%;height:100%}
+#snow{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+#snow i{position:absolute;top:-12px;border-radius:50%;background:#fff;animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(var(--dx),105vh,0)}}
+main{position:relative;height:100%}
+
+/* Regalo */
+#gift{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:clamp(28px,8vh,80px) 20px clamp(18px,4vh,40px);text-align:center;transition:opacity .45s}
+#gift h1{font-size:clamp(38px,11.5vw,52px);max-width:9em}
+#open{flex:1;width:100%;max-width:430px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px}
+#open svg{width:100%;flex:0 1 auto;height:min(60vh,430px);overflow:visible}
+#box{transform-box:fill-box;transform-origin:50% 100%;animation:hop 3.2s ease-in-out infinite}
+@keyframes hop{0%,72%,100%{transform:none}78%{transform:rotate(-2.5deg)}84%{transform:rotate(2.5deg)}90%{transform:rotate(-1.5deg)}}
+#lid{transform-box:fill-box;transform-origin:85% 100%;transition:transform .8s cubic-bezier(.2,.8,.3,1),opacity .35s .5s}
+#rays{opacity:0;transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(.2);transition:opacity .4s,transform .7s cubic-bezier(.2,.8,.3,1)}
+.opening #box{animation:none}
+.opening #lid{transform:translate(70px,-190px) rotate(38deg);opacity:0}
+.opening #rays{opacity:1;transform:none}
+.opening h1,.opening #hint{opacity:0;transition:opacity .3s}
+#hint{background:var(--snow);color:var(--deep);padding:9px 22px;border-radius:22px}
+#gift.gone{opacity:0}
+#burst{position:absolute;left:50%;top:62%;pointer-events:none}
+#burst svg{position:absolute;width:26px;height:26px;margin:-13px}
+
+/* Tarjetas */
+#letters{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:16px;padding-block:18px}
+#cards{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:8px max(24px,calc(50vw - 200px)) 14px;flex:0 1 620px}
+#cards::-webkit-scrollbar{display:none}
+#cards article{flex:0 0 min(100%,400px);scroll-snap-align:center;display:flex;flex-direction:column;background:var(--snow);color:var(--ink);border-radius:22px;overflow:hidden;box-shadow:0 10px 0 rgba(80,5,18,.45)}
+#cards article>svg{flex:1 1 0;min-height:110px;width:100%;display:block;margin-bottom:-1px}
+.txt{position:relative;background:var(--snow);padding:24px 24px 28px}
+.txt h2{font-size:clamp(32px,9.4vw,40px);color:var(--red);margin-bottom:12px}
+.txt p+p{margin-top:10px}
+.txt .sign{font:700 32px/1.1 Caveat,cursive;color:var(--pine);margin-top:14px}
+nav{display:flex;align-items:center;justify-content:center;gap:14px;color:var(--ink)}
+nav button{width:52px;height:52px;border-radius:50%;background:var(--pine);color:var(--snow);display:grid;place-items:center}
+nav button:disabled{opacity:.35;cursor:default}
+nav svg{width:22px;height:22px}
+#dots{display:flex;gap:8px}
+#dots i{width:10px;height:10px;border-radius:50%;background:#d99aa2}
+#dots i.on{background:var(--red);transform:scale(1.35)}
+#again{display:block;margin:16px 0 0;min-height:46px;padding:0 20px;border-radius:23px;background:var(--red);color:var(--snow)}
+.in #cards article{animation:rise .7s cubic-bezier(.2,.8,.3,1) backwards}
+.in #cards article:nth-child(2){animation-delay:.12s}
+@keyframes rise{from{transform:translateY(70vh) rotate(5deg)}}
+@media(max-height:600px){body{font-size:16px}.txt{padding:16px 20px 18px}.txt h2{font-size:28px;margin-bottom:8px}#letters{gap:8px;padding-block:8px}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}#snow{display:none}}
+</style>
+</head>
+<body>
+
+<svg id="scene" viewBox="0 0 800 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8d1024"/><stop offset="1" stop-color="#cf3246"/></linearGradient>
+    <linearGradient id="sn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf3"/><stop offset="1" stop-color="#f6d9d6"/></linearGradient>
+    <path id="pine" d="M0-190C14-150 34-126 48-116L26-118C40-84 62-62 78-54L46-58C60-30 82-10 100 0H-100C-82-10-60-30-46-58L-78-54C-62-62-40-84-26-118L-48-116C-34-126-14-150 0-190Z"/>
+  </defs>
+  <rect width="800" height="900" fill="url(#sky)"/>
+  <g fill="#b92a3e"><use href="#pine" x="250" y="690"/><use href="#pine" x="420" y="700"/><use href="#pine" x="585" y="690"/><use href="#pine" x="90" y="690"/><use href="#pine" x="740" y="700"/></g>
+  <path d="M0 660Q200 600 420 665T800 640V900H0Z" fill="#e58b8b"/>
+  <g fill="#7d0d20"><use href="#pine" transform="translate(190 745) scale(1.35)"/><use href="#pine" transform="translate(625 750) scale(1.5)"/><use href="#pine" transform="translate(20 770) scale(1.6)"/></g>
+  <path d="M0 740Q180 690 400 725T800 715V900H0Z" fill="url(#sn)"/>
+</svg>
+<div id="snow" aria-hidden="true"></div>
+
+<main>
+  <section id="gift">
+    <h1>Hay un regalo para ti</h1>
+    <button id="open" aria-label="Para mi Viejo. Toca para abrir el regalo">
+      <svg viewBox="0 0 320 345" aria-hidden="true">
+        <defs>
+          <linearGradient id="ray" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffd05c"/><stop offset="1" stop-color="#ffd05c" stop-opacity="0"/></linearGradient>
+          <linearGradient id="gb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1a6a50"/><stop offset="1" stop-color="#0f4d3a"/></linearGradient>
+        </defs>
+        <ellipse cx="172" cy="330" rx="150" ry="13" fill="#e2a9a8"/>
+        <path id="rays" d="M44 160L-66-170H38L110 150 120-170H200L210 150 282-170H386L276 160Z" fill="url(#ray)"/>
+        <g id="box">
+          <path d="M38 150H282V318Q282 330 270 330H50Q38 330 38 318Z" fill="url(#gb)"/>
+          <path d="M250 150H282V318Q282 330 270 330H250Z" fill="#0a3829"/>
+          <path d="M38 158H282V172H38Z" fill="#0a3829" opacity=".6"/>
+          <path d="M138 150H182V330H138Z" fill="#fffaf3"/><path d="M170 150H182V330H170Z" fill="#ecc9c4"/>
+          <g id="lid">
+            <path d="M160 100C120 40 60 20 52 58C46 92 110 104 160 104Z" fill="#fffaf3"/>
+            <path d="M150 98C122 66 82 50 77 66C74 84 118 96 150 98Z" fill="#d9a5a4"/>
+            <path d="M160 100C200 40 260 20 268 58C274 92 210 104 160 104Z" fill="#fffaf3"/>
+            <path d="M170 98C198 66 238 50 243 66C246 84 202 96 170 98Z" fill="#d9a5a4"/>
+            <rect x="24" y="104" width="272" height="54" rx="9" fill="#23805f"/>
+            <path d="M256 104H287Q296 104 296 113V149Q296 158 287 158H256Z" fill="#135a43"/>
+            <path d="M134 104H186V158H134Z" fill="#fffaf3"/><path d="M173 104H186V158H173Z" fill="#ecc9c4"/>
+            <rect x="140" y="82" width="40" height="32" rx="11" fill="#fffaf3"/><path d="M168 82Q180 83 180 94V103Q180 113 168 114Z" fill="#ecc9c4"/>
+          </g>
+          <g transform="rotate(-5 160 240)">
+            <path d="M80 202H254Q264 202 264 212V276Q264 286 254 286H80L52 256V232Z" fill="#072c20" opacity=".45" transform="translate(4 6)"/>
+            <path d="M80 202H254Q264 202 264 212V276Q264 286 254 286H80L52 256V232Z" fill="#ffd05c"/>
+            <circle cx="75" cy="244" r="7" fill="#0f4d3a"/>
+            <text x="172" y="257" text-anchor="middle" font-family="Caveat,cursive" font-weight="700" font-size="37" fill="#7d0d20">Para mi Viejo</text>
+          </g>
+        </g>
+      </svg>
+      <span id="hint">Tócalo para abrirlo</span>
+    </button>
+    <div id="burst" aria-hidden="true"></div>
+  </section>
+
+  <section id="letters" hidden aria-label="Mensajes para mi Viejo">
+    <div id="cards" tabindex="0">
+
+      <article>
+        <svg viewBox="0 0 400 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <rect width="400" height="270" fill="#0f4d3a"/>
+          <g fill="#1a6a50"><use href="#pine" x="45" y="270"/><use href="#pine" x="355" y="270"/></g>
+          <g transform="rotate(-5 200 145)">
+            <rect x="92" y="78" width="224" height="146" rx="8" fill="#0a3829"/>
+            <rect x="86" y="70" width="224" height="146" rx="8" fill="#fffaf3"/>
+            <path d="M88 212L176 138H220L308 212Q306 216 300 216H96Q90 216 88 212Z" fill="#f3dcd6"/>
+            <path d="M87 74Q90 70 96 70H300Q306 70 309 74L208 158Q198 166 188 158Z" fill="#e9c4bf"/>
+            <path d="M90 70H306L208 150Q198 158 188 150Z" fill="#fffaf3"/>
+            <circle cx="198" cy="152" r="24" fill="#7d0d20"/><circle cx="197" cy="150" r="22" fill="#cf3246"/>
+            <path d="M197 162C178 149 184 137 192 140Q196 141 197 146Q198 141 202 140C210 137 216 149 197 162Z" fill="#fffaf3"/>
+          </g>
+        </svg>
+        <div class="txt"><h2>Viejo,</h2>
+          <p>Sabes que no soy de muchas palabras. Muchas veces quiero decirte lo que siento y no sé cómo.</p>
+          <p>Por eso esta vez te lo dejo escrito.</p></div>
+      </article>
+
+      <article>
+        <svg viewBox="0 0 400 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <rect width="400" height="270" fill="#cf3246"/><circle cx="200" cy="130" r="112" fill="#dd5561"/>
+          <path d="M0 236Q200 212 400 236V270H0Z" fill="#fffaf3"/>
+          <rect x="188" y="222" width="24" height="26" fill="#5b1a14"/>
+          <use href="#pine" transform="translate(200 230) scale(1.02)" fill="#0f4d3a"/>
+          <path d="M200 36C214 77 234 101 248 111L226 109C240 144 262 166 278 174L246 170C260 200 284 220 302 230H230C222 170 210 90 200 36Z" fill="#0a3829"/>
+          <g fill="none" stroke="#ffd05c" stroke-width="4" stroke-linecap="round"><path d="M172 106Q204 124 230 102"/><path d="M150 165Q204 190 250 158"/><path d="M128 215Q204 238 276 208"/></g>
+          <g fill="#ffd05c"><circle cx="190" cy="140" r="8"/><circle cx="238" cy="196" r="9"/><circle cx="152" cy="200" r="8"/></g>
+          <g fill="#fffaf3"><circle cx="216" cy="146" r="7"/><circle cx="194" cy="202" r="8"/><circle cx="205" cy="86" r="6"/></g>
+          <path d="M200 12L207 29 225 30 211 42 216 60 200 50 184 60 189 42 175 30 193 29Z" fill="#ffd05c"/>
+          <rect x="66" y="204" width="54" height="44" rx="4" fill="#f0a3a0"/><rect x="87" y="204" width="12" height="44" fill="#a5152c"/><path d="M93 204C74 184 68 204 93 204C118 204 112 184 93 204Z" fill="#a5152c"/>
+          <rect x="288" y="214" width="46" height="36" rx="4" fill="#ffd05c"/><rect x="306" y="214" width="10" height="36" fill="#0f4d3a"/><path d="M311 214C292 196 287 214 311 214C335 214 330 196 311 214Z" fill="#0f4d3a"/>
+        </svg>
+        <div class="txt"><h2>Gracias por todo</h2>
+          <p>Por lo que haces por mí, hasta por esas cosas que haces sin decir nada.</p>
+          <p>Tal vez no te lo digo seguido, pero me doy cuenta y lo valoro muchísimo.</p></div>
+      </article>
+
+      <article>
+        <svg viewBox="0 0 400 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs><radialGradient id="glow"><stop offset="0" stop-color="#ffd05c" stop-opacity=".75"/><stop offset="1" stop-color="#ffd05c" stop-opacity="0"/></radialGradient></defs>
+          <rect width="400" height="270" fill="#0f4d3a"/>
+          <g fill="#0a3829"><use href="#pine" x="70" y="240"/><use href="#pine" x="335" y="240"/></g>
+          <circle cx="200" cy="150" r="150" fill="url(#glow)"/>
+          <path d="M0 236Q200 214 400 236V270H0Z" fill="#fffaf3"/><ellipse cx="200" cy="240" rx="100" ry="14" fill="#ffe6a6"/>
+          <path d="M176 44A24 24 0 0 1 224 44" fill="none" stroke="#7d0d20" stroke-width="7"/>
+          <path d="M184 42H216L222 60H178Z" fill="#cf3246"/><path d="M178 58H222L256 92H144Z" fill="#cf3246"/><path d="M206 58H222L256 92H226Z" fill="#7d0d20"/>
+          <rect x="152" y="92" width="96" height="124" fill="#ffe9b3"/>
+          <rect x="184" y="160" width="32" height="56" rx="3" fill="#fffaf3"/><rect x="206" y="160" width="10" height="56" fill="#ecc9c4"/>
+          <path d="M200 112C218 134 216 156 200 156S182 134 200 112Z" fill="#f58a2c"/><path d="M200 130C209 142 208 154 200 154S191 142 200 130Z" fill="#fff3c4"/>
+          <path d="M148 92H158V216H148ZM242 92H252V216H242Z" fill="#a5152c"/>
+          <rect x="138" y="214" width="124" height="22" rx="5" fill="#cf3246"/><path d="M226 214H257Q262 214 262 219V231Q262 236 257 236H226Z" fill="#7d0d20"/>
+        </svg>
+        <div class="txt"><h2>Por tus consejos</h2>
+          <p>Te escucho más de lo que parece. Lo que me dices se queda conmigo.</p>
+          <p>Cuando no sé qué hacer, tus palabras me ayudan a encontrar el camino.</p></div>
+      </article>
+
+      <article>
+        <svg viewBox="0 0 400 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <rect width="400" height="270" fill="#a5152c"/><circle cx="318" cy="58" r="26" fill="#f0a3a0"/>
+          <path d="M0 200Q120 160 250 195T400 180V270H0Z" fill="#cf3246"/>
+          <g fill="#0f4d3a"><use href="#pine" x="70" y="232"/><use href="#pine" transform="translate(338 236) scale(.85)"/></g>
+          <rect x="238" y="62" width="26" height="52" fill="#5b1a14"/><rect x="233" y="56" width="36" height="12" rx="6" fill="#fffaf3"/>
+          <rect x="128" y="126" width="150" height="112" fill="#f3b98a"/><rect x="246" y="126" width="32" height="112" fill="#d98d62"/>
+          <path d="M108 136L203 58 298 136Z" fill="#7d0d20"/>
+          <path d="M100 138L203 50 306 138Q300 150 286 140Q276 134 270 128L203 74 136 128Q130 134 120 140Q106 150 100 138Z" fill="#fffaf3"/>
+          <rect x="146" y="160" width="40" height="38" rx="3" fill="#ffd05c"/><path d="M166 160V198M146 179H186" stroke="#7d0d20" stroke-width="4"/>
+          <path d="M204 238V180Q204 160 222 160T240 180V238Z" fill="#0f4d3a"/><circle cx="222" cy="184" r="10" fill="none" stroke="#fffaf3" stroke-width="5"/><circle cx="233" cy="208" r="3" fill="#ffd05c"/>
+          <path d="M0 240Q200 218 400 240V270H0Z" fill="#fffaf3"/><path d="M206 233H238L262 270H186Z" fill="#ffe6a6"/>
+        </svg>
+        <div class="txt"><h2>Por tu apoyo</h2>
+          <p>Saber que cuento contigo me da fuerzas para seguir adelante.</p>
+          <p>Gracias por estar ahí y por creer en mí. Significa más de lo que te imaginas.</p></div>
+      </article>
+
+      <article>
+        <svg viewBox="0 0 400 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <rect width="400" height="270" fill="#cf3246"/>
+          <g fill="#dd5561"><path d="M200 120L150-40H250ZM200 120L420-10V90ZM200 120L420 190V290ZM200 120L-20-10V90ZM200 120L-20 190V290Z"/></g>
+          <path d="M200 150C222 204 262 240 310 270H90C138 240 178 204 200 150Z" fill="#0f4d3a"/><path d="M200 150C222 204 262 240 310 270H226Z" fill="#0a3829"/>
+          <path d="M200 22L227 86 296 92 244 137 260 204 200 168 140 204 156 137 104 92 173 86Z" fill="#ffd05c" stroke="#ffd05c" stroke-width="10" stroke-linejoin="round"/>
+          <path d="M200 22V122L227 86ZM296 92L200 122 244 137ZM260 204L200 122V168ZM140 204L200 122 156 137ZM104 92L200 122 173 86Z" fill="#f0a93a"/>
+        </svg>
+        <div class="txt"><h2>Qué orgullo que seas mi papá</h2>
+          <p>Lo siento de verdad, aunque casi nunca lo diga en voz alta.</p>
+          <p>Espero que te sientas tan orgulloso de mí como yo me siento de ti.</p></div>
+      </article>
+
+      <article>
+        <svg viewBox="0 0 400 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <rect width="400" height="270" fill="#0f4d3a"/><circle cx="200" cy="150" r="118" fill="#1a6a50"/>
+          <path d="M0 0H400V22Q370 52 344 28Q318 62 286 32Q258 66 228 36Q200 66 172 36Q142 66 114 32Q82 62 56 28Q30 52 0 22Z" fill="#0a3829"/>
+          <g stroke="#ffd05c" stroke-width="3"><path d="M200 30V84M78 30V110M322 30V120"/></g>
+          <circle cx="78" cy="132" r="23" fill="#ffd05c"/><path d="M84 110A23 23 0 0 1 72 154Q96 140 84 110Z" fill="#f0a93a"/>
+          <circle cx="322" cy="142" r="23" fill="#fffaf3"/><path d="M328 120A23 23 0 0 1 316 164Q340 150 328 120Z" fill="#ecc9c4"/>
+          <rect x="188" y="78" width="24" height="18" rx="4" fill="#ffd05c"/>
+          <path d="M200 236C92 170 104 88 156 90Q188 92 200 120Q212 92 244 90C296 88 308 170 200 236Z" fill="#cf3246"/>
+          <path d="M200 236C284 180 284 112 258 92C304 104 298 178 200 236Z" fill="#8d1024"/>
+          <path d="M138 142Q136 114 158 110" fill="none" stroke="#f0a3a0" stroke-width="9" stroke-linecap="round"/>
+        </svg>
+        <div class="txt"><h2>Te quiero mucho, papá</h2>
+          <p>Aunque no te lo diga todos los días, quiero que lo sepas siempre.</p>
+          <p class="sign">Feliz Navidad, Viejo</p>
+          <button id="again">Volver al regalo</button></div>
+      </article>
+    </div>
+
+    <nav aria-label="Tarjetas">
+      <button id="prev" aria-label="Tarjeta anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4L7 12 15 20"/></svg></button>
+      <div id="dots" aria-hidden="true"></div>
+      <button id="next" aria-label="Tarjeta siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L17 12 9 20"/></svg></button>
+    </nav>
+  </section>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const gift=$('gift'),letters=$('letters'),cards=$('cards'),items=[...cards.children];
+const rnd=(a,b)=>a+Math.random()*(b-a);
+let now=0,busy=false;
+
+$('snow').innerHTML=Array.from({length:32},()=>{const s=rnd(3,9),t=rnd(8,17);
+  return `<i style="left:${rnd(-5,100)}%;width:${s}px;height:${s}px;opacity:${rnd(.5,.95)};--dx:${rnd(-40,60)}px;animation-duration:${t}s;animation-delay:-${rnd(0,t)}s"></i>`}).join('');
+$('dots').innerHTML=items.map(()=>'<i></i>').join('');
+
+function mark(){
+  const mid=cards.scrollLeft+cards.clientWidth/2;
+  const d=items.map(c=>Math.abs(c.offsetLeft-cards.offsetLeft+c.offsetWidth/2-mid));
+  now=d.indexOf(Math.min(...d));
+  [...$('dots').children].forEach((e,i)=>e.classList.toggle('on',i===now));
+  $('prev').disabled=now===0;$('next').disabled=now===items.length-1;
+}
+function go(i,smooth=true){
+  const c=items[Math.max(0,Math.min(items.length-1,i))];
+  cards.scrollTo({left:c.offsetLeft-cards.offsetLeft-(cards.clientWidth-c.offsetWidth)/2,behavior:smooth&&!calm?'smooth':'instant'});
+}
+function burst(){
+  const col=['#ffd05c','#fffaf3','#0f4d3a','#f0a3a0'];
+  $('burst').innerHTML=Array.from({length:26},(_,i)=>`<svg viewBox="0 0 24 24"><path fill="${col[i%4]}" d="${i%2?'M12 21C-4 10 4 1 10 5Q12 7 12 9Q12 7 14 5C20 1 28 10 12 21Z':'M12 1L15 9 23 9 17 14 19 22 12 17 5 22 7 14 1 9 9 9Z'}"/></svg>`).join('');
+  [...$('burst').children].forEach(e=>{const x=rnd(-190,190),y=rnd(-380,-140);
+    e.animate([{transform:'scale(.2)',opacity:1},{transform:`translate(${x*.8}px,${y}px) rotate(${x}deg)`,opacity:1,offset:.55},{transform:`translate(${x}px,${y+150}px) rotate(${x*2}deg)`,opacity:0}],{duration:rnd(1100,1600),easing:'ease-out',fill:'both'})});
+}
+function show(){
+  gift.hidden=true;letters.hidden=false;letters.classList.add('in');
+  go(0,false);mark();cards.focus({preventScroll:true});
+  setTimeout(()=>letters.classList.remove('in'),1000);
+  busy=false;
+}
+$('open').addEventListener('click',()=>{
+  if(busy)return;busy=true;
+  if(calm)return show();
+  gift.classList.add('opening');burst();
+  setTimeout(()=>gift.classList.add('gone'),1050);
+  setTimeout(show,1450);
+});
+$('again').addEventListener('click',()=>{
+  letters.hidden=true;gift.hidden=false;gift.classList.remove('opening','gone');$('burst').innerHTML='';$('open').focus();
+});
+$('prev').addEventListener('click',()=>go(now-1));
+$('next').addEventListener('click',()=>go(now+1));
+cards.addEventListener('scroll',mark,{passive:true});
+addEventListener('resize',()=>{if(!letters.hidden)go(now,false)});
+addEventListener('keydown',e=>{
+  if(letters.hidden||!/^Arrow(Left|Right)$/.test(e.key))return;
+  e.preventDefault();go(now+(e.key==='ArrowRight'?1:-1));
+});
+}
+</script>
+</body>
+</html>
